@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Installa TCG Santosh</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#eceff4">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Nunito,system-ui,sans-serif;color:#2d3442;background:radial-gradient(120% 70% at 50% 0%,#fff,#eceff4 60%,#dfe6ef);display:flex;justify-content:center;padding:28px 18px 40px}
+main{width:100%;max-width:420px;text-align:center}
+.logo{width:230px;max-width:70%;margin:6px auto 0;display:block}
+.rib{display:inline-block;background:#d8342a;color:#fff;font-weight:900;font-size:12px;letter-spacing:.06em;padding:4px 14px;border-radius:4px;margin-top:-6px}
+h1{font:800 34px "Baloo 2",Nunito,sans-serif;color:#2a46c8;margin:4px 0 2px}
+.sub{color:#7a8394;font-weight:700;margin:0 0 20px}
+.pack{width:120px;filter:drop-shadow(0 10px 14px rgb(40 20 10/.3));animation:f 3s ease-in-out infinite}
+@keyframes f{50%{transform:translateY(-6px) rotate(-2deg)}}
+.card{background:#fff;border-radius:20px;box-shadow:0 8px 22px rgb(60 80 110/.15);padding:18px 18px 16px;margin:18px 0;text-align:left}
+.card h2{margin:0 0 10px;font-size:18px;display:flex;align-items:center;gap:8px}
+.card ol{margin:0;padding-left:22px;line-height:1.5;font-weight:600}
+.card li{margin-bottom:6px}
+.btn{display:block;text-align:center;text-decoration:none;border-radius:14px;padding:14px;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(120deg,#e2402f,#f07a2c);box-shadow:0 5px 12px rgb(226 64 47/.35);margin:4px 0 12px}
+.btn.alt{background:#fff;color:#2d3442;border:2px solid #dfe5ee;box-shadow:none}
+.tag{font-size:11px;font-weight:900;background:#eef2f7;color:#5b6678;border-radius:8px;padding:2px 8px}
+.hide{display:none}
+small{color:#8893a5;font-weight:600;display:block;margin-top:8px;line-height:1.4}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="logo.webp" alt="Fakémon">
+  <div class="rib">GIOCO DI CARTE COLLEZIONABILI</div>
+  <h1>Santosh</h1>
+  <p class="sub">Campari &amp; Negroni · Set 1</p>
+  <img class="pack" src="pack_front.webp" alt="">
+
+  <section class="card" id="and">
+    <h2>🤖 Android <span class="tag">app</span></h2>
+    <a class="btn" href="https://github.com/ziliofrancesco2-cloud/tcg-santosh/releases/download/app/TCG-Santosh.apk">Scarica l'app</a>
+    <ol>
+      <li>Tocca <b>Scarica l'app</b> e apri il file <b>TCG-Santosh.apk</b> quando è finito.</li>
+      <li>Se il telefono lo chiede, consenti l'installazione da questa fonte ("Origini sconosciute").</li>
+      <li>Tocca <b>Installa</b>: l'icona con la busta compare tra le app.</li>
+    </ol>
+    <small>L'app si aggiorna da sola: quando esce una novità la vedi all'apertura, senza reinstallare.</small>
+  </section>
+
+  <section class="card" id="ios">
+    <h2>🍎 iPhone e iPad</h2>
+    <ol>
+      <li>Apri questa pagina con <b>Safari</b>.</li>
+      <li>Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su).</li>
+      <li>Scegli <b>Aggiungi alla schermata Home</b> e poi <b>Aggiungi</b>.</li>
+    </ol>
+    <small>Su iPhone le app fuori dall'App Store si installano così: si apre a schermo intero come un'app e si aggiorna da sola.</small>
+  </section>
+
+  <a class="btn alt" href="./">Gioca subito dal browser</a>
+</main>
+<script>
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+if(ios)document.getElementById('and').classList.add('hide');
+if(and)document.getElementById('ios').classList.add('hide');
+if(and||ios){const m=document.querySelector('main');const first=document.getElementById(ios?'ios':'and');m.insertBefore(first,m.querySelector('.card'));}
+</script>
+</body>
+</html>
