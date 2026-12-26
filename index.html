@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(function(){try{
+  var q=new URLSearchParams(location.search);if(q.has('gioca'))localStorage.setItem('tcgSkipInstall','1');
+  var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone,wv=/; wv\)/.test(navigator.userAgent),mob=/Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(mob&&!sa&&!wv&&!localStorage.getItem('tcgSkipInstall'))location.replace('installa.html');
+}catch(e){}})();
+</script>
 <title>TCG Santosh</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eceff4">
@@ -824,7 +831,7 @@ bootReady=boot();intro();
 </div>
 <script>
 (function(){
-const APP_VER='1.1.0';
+const APP_VER='1.1.1';
 document.getElementById('appver').textContent=APP_VER;
 const $=id=>document.getElementById(id);
 function showNews(v){fetch('version.json?'+Date.now()).then(r=>r.json()).then(j=>{
