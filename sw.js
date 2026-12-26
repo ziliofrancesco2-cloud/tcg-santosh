@@ -1,6 +1,6 @@
 // Service worker: la pagina e version.json vengono sempre presi dalla rete (così l'aggiornamento è immediato),
 // immagini e script restano in cache per caricare veloce e funzionare offline.
-const CACHE='tcg-santosh-v1.1.1';
+const CACHE='tcg-santosh-v1.1.2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','index.html','pack3d.js','back.webp','logo.webp','pack_front.webp','pack_back.webp','types.png'])).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
