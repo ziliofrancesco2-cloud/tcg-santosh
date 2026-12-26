@@ -32,6 +32,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="pack3d.js"></script>
+<style>
+#imm{position:absolute;inset:0;z-index:60;background:#05070c;overflow:hidden;display:none}
+#imm.on{display:block}
+#imm img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none;pointer-events:none}
+#imm .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgb(0 0 0/.55))}
+#imm .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#imm .skip{position:absolute;right:14px;bottom:calc(16px + var(--sb));z-index:3;border:0;border-radius:14px;background:rgb(255 255 255/.18);color:#fff;font:800 13px Nunito,system-ui,sans-serif;padding:8px 14px;backdrop-filter:blur(6px)}
+#imm .sp{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgb(255 255 255/.6) 35%,transparent 70%);pointer-events:none}
+.dsc{margin-top:8px}
+</style>
 </head>
 <body>
 
@@ -498,13 +508,42 @@ function renderColl(){
 $('sort').onchange=renderColl;
 $('cgrid').onclick=e=>{const b=e.target.closest('.gc');if(b)showDetail(b.dataset.id);};
 
+// ---------- carte immersive: la telecamera entra nell'illustrazione ----------
+const IMMERSIVE={S056:{art:'art/S056.jpg',pts:[
+ [.503,.300,4.2,2.2],[.503,.33,3.0,1.6],[.37,.35,3.2,1.5],[.22,.30,2.8,1.4],[.355,.19,3.0,1.4],[.61,.16,2.8,1.4],[.74,.21,3.0,1.4],
+ [.35,.48,3.0,1.4],[.18,.49,2.6,1.6],[.80,.40,2.8,1.5],[.80,.60,2.7,1.5],[.53,.61,3.0,1.3],[.31,.70,2.6,1.5],[.27,.87,2.8,1.3],[.65,.84,2.6,1.6]]}};
+function playScene(id,onEnd){
+  const sc=IMMERSIVE[id];if(!sc){onEnd&&onEnd();return;}
+  let ov=$('imm');if(!ov){ov=document.createElement('div');ov.id='imm';document.getElementById('app').appendChild(ov);}
+  ov.innerHTML='<img alt=""><div class="vig"></div><div class="fl"></div><button class="skip">Salta ›</button>';
+  const im=ov.querySelector('img'),fl=ov.querySelector('.fl');let tl=null,done=false;
+  const end=()=>{if(done)return;done=true;tl&&tl.kill();G?G.to(ov,{opacity:0,duration:.35,onComplete:()=>{ov.classList.remove('on');ov.style.opacity='';ov.innerHTML='';onEnd&&onEnd();}}):(ov.classList.remove('on'),onEnd&&onEnd());};
+  ov.querySelector('.skip').onclick=e=>{e.stopPropagation();end();};
+  im.onload=()=>{
+    ov.classList.add('on');
+    const w=ov.clientWidth,h=ov.clientHeight,bw=w,bh=w*im.naturalHeight/im.naturalWidth;
+    im.style.width=bw+'px';im.style.height=bh+'px';
+    const cover=Math.max(1,h/bh);
+    const pos=(cx,cy,z)=>{z=Math.max(z,cover);let tx=w/2-cx*bw*z,ty=h/2-cy*bh*z;tx=Math.min(0,Math.max(w-bw*z,tx));ty=Math.min(0,Math.max(h-bh*z,ty));return{x:tx,y:ty,scale:z};};
+    if(!G){end();return;}
+    const st=pos(...sc.pts[0]);G.set(im,{x:st.x,y:st.y,scale:st.scale*1.25,transformOrigin:'0 0'});G.set(fl,{opacity:1});
+    tl=G.timeline({onComplete:end});
+    tl.to(fl,{opacity:0,duration:.6,ease:'power2.out'}).to(im,{...st,duration:2.2,ease:'power2.out'},0);
+    sc.pts.slice(1).forEach(([cx,cy,z,d])=>{const p=pos(cx,cy,z);tl.to(im,{...p,duration:d,ease:'power2.inOut'});tl.add(()=>sparkleAt(ov,w*(.3+Math.random()*.4),h*(.3+Math.random()*.4)),'-=0.5');});
+    const fin=pos(.5,.5,cover);tl.to(im,{...fin,duration:1.6,ease:'power2.inOut'}).to(fl,{opacity:.9,duration:.25}).to(fl,{opacity:0,duration:.4});
+  };
+  im.onerror=()=>end();im.src=sc.art;
+}
+function sparkleAt(ov,x0,y0){if(!G)return;for(let i=0;i<8;i++){const s=document.createElement('div');s.className='sp';s.style.left=x0+'px';s.style.top=y0+'px';ov.appendChild(s);
+  G.fromTo(s,{scale:0,opacity:1},{x:(Math.random()-.5)*160,y:(Math.random()-.5)*160,scale:1+Math.random()*1.6,opacity:0,duration:1+Math.random()*.6,ease:'power2.out',onComplete:()=>s.remove()});}}
 function showDetail(id){
   const c=BYID[id],n=S.coll[id]||0;S.seen[id]=1;save();
   const ov=$('detail');
   ov.innerHTML=`<div class="dcard r-${c.rarity}" id="dcard">${n?`<img src="${img(id)}" alt="${esc(c.name)}">`:`<img src="${img(id)}" alt="" style="filter:grayscale(1) brightness(.3)">`}${n&&RORD.indexOf(c.rarity)>=3?'<div class="holo"></div><div class="glit"></div>':''}${n?'<div class="glare"></div>':''}</div>
   <div class="dinfo"><div style="font:800 22px 'Baloo 2'">${n?esc(c.name):'Carta non ancora trovata'}</div><div class="muted">${c.num} · ${RLAB[c.rarity]} · ${TLAB[c.type]||''}${c.hp?' · '+c.hp+' PS':''} · Illus. ${esc(c.illus)}</div><div class="muted">Copie: ${n}</div></div>
-  <div class="dacts"><button class="btn g" id="dBuy">Ottieni con ${COST[c.rarity]} punti</button><button class="btn" id="dClose">Chiudi</button></div>`;
+  <div class="dacts"><button class="btn g" id="dBuy">Ottieni con ${COST[c.rarity]} punti</button><button class="btn" id="dClose">Chiudi</button></div>${n&&IMMERSIVE[id]?'<button class="btn g dsc" id="dScene">▶ Entra nella scena</button>':''}`;
   ov.classList.add('on');
+  if(n&&IMMERSIVE[id]){$('dScene').onclick=()=>playScene(id);let seen=null;try{seen=localStorage.getItem('immSeen_'+id);}catch(e){}if(!seen){try{localStorage.setItem('immSeen_'+id,'1');}catch(e){}setTimeout(()=>playScene(id),900);}}
   $('dClose').onclick=()=>{G&&G.killTweensOf(st);ov.classList.remove('on');if(cur==='coll')renderColl();};
   $('dBuy').disabled=S.pts<COST[c.rarity];
   $('dBuy').onclick=()=>{if(S.pts<COST[c.rarity])return;S.pts-=COST[c.rarity];S.coll[id]=(S.coll[id]||0)+1;save();renderTop();toast('Ottenuta: '+c.name);showDetail(id);};
@@ -635,12 +674,13 @@ function revealCards(p,label,onNext,onSkipAll,back){
     }
     el.className='sc';el.style.backgroundImage=`url(${img(id)})`;
     st.appendChild(el);deco(id,t);
+    if(IMMERSIVE[id]&&p.fresh.includes(id)){busy=true;setTimeout(()=>playScene(id,()=>{busy=false;}),1100);}
     if(G)G.fromTo(el,{y:220,scale:.7,rotationY:t?180:0,opacity:0},{y:0,scale:1,rotationY:0,opacity:1,duration:t?.9:.45,ease:t?'power3.out':'back.out(1.4)'});
   };
   const flip=c=>{
     const id=c.dataset.id,t=rTier(id);c.dataset.up='1';busy=true;
     if(p.god&&!godShown){godShown=true;$('open').classList.add('god');godFx();}
-    const done=()=>{busy=false;deco(id,t);const h=$('rhint');if(h)h.textContent='Tocca per la carta successiva';};
+    const done=()=>{busy=false;deco(id,t);if(IMMERSIVE[id]&&p.fresh.includes(id)){busy=true;setTimeout(()=>playScene(id,()=>{busy=false;}),700);}const h=$('rhint');if(h)h.textContent='Tocca per la carta successiva';};
     if(G){const tl=G.timeline({onComplete:done});
       if(t)tl.to(c,{x:-6,duration:.05,repeat:t===2?9:5,yoyo:true,ease:'none'}).set(c,{x:0});
       tl.to(c,{scale:1.08,y:-20,duration:.18,ease:'power2.out'}).to(c,{rotationY:180,duration:t?.7:.45,ease:'power3.inOut'},'<').to(c,{scale:1,y:0,duration:.25,ease:'back.out(2)'});}
@@ -832,7 +872,7 @@ bootReady=boot();intro();
 </div>
 <script>
 (function(){
-const APP_VER='1.1.3';
+const APP_VER='1.1.4';
 document.getElementById('appver').textContent=APP_VER;
 const $=id=>document.getElementById(id);
 function showNews(v){fetch('version.json?'+Date.now()).then(r=>r.json()).then(j=>{
