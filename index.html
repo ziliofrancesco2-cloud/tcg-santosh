@@ -832,7 +832,7 @@ bootReady=boot();intro();
 </div>
 <script>
 (function(){
-const APP_VER='1.1.2';
+const APP_VER='1.1.3';
 document.getElementById('appver').textContent=APP_VER;
 const $=id=>document.getElementById(id);
 function showNews(v){fetch('version.json?'+Date.now()).then(r=>r.json()).then(j=>{
