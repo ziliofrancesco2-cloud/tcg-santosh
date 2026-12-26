@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<script>
-// Il QR porta qui: chi arriva dal browser (non dall'app installata) va alla pagina di installazione.
-(function(){try{
-  var ua=navigator.userAgent,app=/; wv\)/.test(ua)||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  var play=/[?&]play=1/.test(location.search)||sessionStorage.getItem('tcgPlay');
-  if(/[?&]play=1/.test(location.search))sessionStorage.setItem('tcgPlay','1');
-  if(!app&&!play)location.replace('installa.html');
-}catch(e){}})();
-</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
